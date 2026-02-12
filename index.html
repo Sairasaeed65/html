@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Will You Be Mariam's Galentine? 👯‍♀️💖</title>
+<style>
+body { margin:0; font-family:'Segoe UI',sans-serif; background: linear-gradient(135deg,#ff99cc,#ff66b2,#ff3399,#ff66cc); overflow:hidden; text-align:center; color:#333; position:relative;}
+.screen{position:absolute;width:100%;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:1s;z-index:1;}
+.hidden{display:none;}
+button{padding:12px 25px;font-size:16px;border:none;border-radius:25px;background:#ff4da6;color:white;margin:10px;cursor:pointer;font-weight:bold;transition:0.3s;}
+button:hover{background:#ff66b2;}
+h1{font-size:36px;margin-bottom:10px;}
+h2{font-size:24px;margin:5px;}
+p{font-size:18px;}
+#noBtn{position:absolute;background:#333;color:white;z-index:2;}
+.doodle{position:absolute;font-size:22px;opacity:0.7;animation:floatDoodle linear infinite;z-index:0;}
+@keyframes floatDoodle{0%{transform:translateY(100vh);}100%{transform:translateY(-20vh);}}
+.confetti{position:absolute;font-size:18px;animation:float 4s linear infinite;}
+@keyframes float{0%{transform:translateY(0);}100%{transform:translateY(100vh);}}
+#feedback{font-size:22px;font-weight:bold;margin:10px;color:#e60073;}
+#friendScores{margin-top:20px;font-size:18px;text-align:left;max-width:400px;}
+input{padding:8px;border-radius:10px;border:none;}
+</style>
+</head>
+<body>
+
+<!-- Music -->
+<iframe id="ytAudio" width="0" height="0"
+src="https://www.youtube.com/embed/WECKJ1VzCVA?autoplay=1&loop=1&playlist=WECKJ1VzCVA"
+frameborder="0" allow="autoplay; encrypted-media"></iframe>
+
+<div id="doodles"></div>
+
+<!-- Screens -->
+<div id="intro" class="screen">
+<h1>Will You Be Mariam’s Galentine? 👯‍♀️💖</h1>
+<p>Celebrating friendship, fun & laughter! 🎉</p>
+<button onclick="startFun()">Join the Fun 💗</button>
+</div>
+
+<div id="memory" class="screen hidden">
+<h1>Best Moments Together 😎</h1>
+<p>Crazy adventures 🚗💨</p>
+<p>Late-night chats 🌙</p>
+<p>Inside jokes 🤣</p>
+<button onclick="nextScreen()">Next ➡</button>
+</div>
+
+<div id="nameScreen" class="screen hidden">
+<h1>Will You Be Mariam’s Galentine? 👯‍♀️💖</h1>
+<h2>Enter Your Name 🌸</h2>
+<input id="friendName" placeholder="Type your name here">
+<button onclick="startQuiz()">Start Quiz 💖</button>
+</div>
+
+<div id="quizScreen" class="screen hidden">
+<h1>Will You Be Mariam’s Galentine? 👯‍♀️💖</h1>
+<h2 id="quizQuestion"></h2>
+<div id="quizOptions"></div>
+<div id="feedback"></div>
+</div>
+
+<div id="final" class="screen hidden">
+<h1 id="finalMsg">Will You Be Mariam’s Galentine? 👯‍♀️💖</h1>
+<h2>Forever Friends! 🥳</h2>
+<div id="friendScores"></div>
+<button onclick="celebrate()">Celebrate! 🎉</button>
+<button id="noBtn">Not yet 😜</button>
+</div>
+
+<script>
+// ---------- SCREENS ----------
+function startFun(){ document.getElementById("intro").classList.add("hidden"); document.getElementById("memory").classList.remove("hidden"); }
+function nextScreen(){ document.getElementById("memory").classList.add("hidden"); document.getElementById("nameScreen").classList.remove("hidden"); }
+
+// ---------- QUIZ DATA ----------
+const quizData = [
+{ question:"Who does Mariam love the most?", options:["Her friends 👯‍♀️","Her dog 🐶","Herself 💖","Chocolate 🍫"], answer:0},
+{ question:"What is Mariam’s favorite snack?", options:["Cake 🎂","Chips 🍟","Ice Cream 🍦","Pizza 🍕"], answer:2},
+{ question:"Which place does Mariam go with her friends?", options:["Beach 🏖","Mall 🛍","Murree 🏔","Picnic"], answer:3},
+{ question:"Mariam’s favorite color?", options:["Pink 💖","Blue 💙","Purple 💜","Yellow 💛"], answer:0},
+{ question:"Mariam loves to travel?", options:["Yes ✈️","No ❌","Sometimes 🤷‍♀️","Only with friends 👯‍♀️"], answer:0},
+{ question:"Which snack does Mariam dislike?", options:["Chocolate 🍫","Chips 🍟","Cookies 🍪","Cake 🎂"], answer:3},
+{ question:"Mariam’s favorite pet?", options:["Dog 🐶","Cat 🐱","Rabbit 🐰","nothing"], answer:3},
+{ question:"Mariam’s favorite season?", options:["Winter ❄️","Spring 🌸","Summer ☀️","Autumn 🍂"], answer:0},
+{ question:"What word do Mariam say must?", options:["kutti","lanti","chawal","shut up"], answer:1},
+{ question:"Mariam loves?", options:["Singing 🎤","Dancing 💃","Sleeping 🛌","Eating 🍽"], answer:3}
+];
+
+let quizIndex=0, currentScore=0, friendName="";
+let friendScoresList = JSON.parse(localStorage.getItem("friendScoresList")) || [];
+
+// ---------- QUIZ FUNCTIONS ----------
+function startQuiz(){
+    friendName = document.getElementById("friendName").value.trim();
+    if(!friendName){ alert("Please enter your name 😉"); return; }
+    quizIndex=0; currentScore=0;
+    document.getElementById("nameScreen").classList.add("hidden");
+    document.getElementById("quizScreen").classList.remove("hidden");
+    showQuestion();
+}
+
+function showQuestion(){
+    document.getElementById("feedback").innerText="";
+    if(quizIndex>=quizData.length){
+        document.getElementById("quizScreen").classList.add("hidden");
+        friendScoresList.push({name:friendName, score:currentScore});
+        localStorage.setItem("friendScoresList", JSON.stringify(friendScoresList));
+        document.getElementById("finalMsg").innerText = `${friendName}, will you be Mariam’s Galentine? 👯‍♀️💖`;
+        displayFriendScores();
+        document.getElementById("final").classList.remove("hidden");
+        return;
+    }
+    const q = quizData[quizIndex];
+    document.getElementById("quizQuestion").innerText=q.question;
+    const optionsDiv = document.getElementById("quizOptions");
+    optionsDiv.innerHTML="";
+    q.options.forEach((opt,i)=>{
+        const btn=document.createElement("button");
+        btn.innerText=opt;
+        btn.onclick=()=>{
+            if(i===q.answer){ document.getElementById("feedback").innerText="Correct! 🎉"; currentScore++; }
+            else{ document.getElementById("feedback").innerText="Oops, try again 😜"; }
+            quizIndex++;
+            setTimeout(showQuestion,800);
+        };
+        optionsDiv.appendChild(btn);
+    });
+}
+
+// ---------- FRIEND SCORES ----------
+function displayFriendScores(){
+    const div=document.getElementById("friendScores");
+    div.innerHTML="<h3>Friends who attempted:</h3>";
+    friendScoresList.forEach(f=>{
+        div.innerHTML += `<p>${f.name} - ${f.score} / ${quizData.length}</p>`;
+    });
+}
+
+// ---------- RUN-AWAY NO BUTTON ----------
+const noBtn=document.getElementById("noBtn");
+noBtn.onmouseover = ()=>{ noBtn.style.left=Math.random()*70+"%"; noBtn.style.top=Math.random()*70+"%"; };
+
+// ---------- CELEBRATION ----------
+function celebrate(){
+    alert("Thanks for being the light in my life! 🎉💖👯‍♀️");
+    for(let i=0;i<50;i++){
+        const heart=document.createElement("div");
+        heart.innerHTML="💖";
+        heart.style.position="absolute";
+        heart.style.left=Math.random()*100+"vw";
+        heart.style.top=Math.random()*100+"vh";
+        heart.style.fontSize=(Math.random()*30+20)+"px";
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),2000);
+    }
+}
+
+// ---------- CONFETTI ----------
+setInterval(()=>{
+    const conf=document.createElement("div");
+    const emojis=["🎉","🥳","💖","👯‍♀️","✨"];
+    conf.innerHTML=emojis[Math.floor(Math.random()*emojis.length)];
+    conf.classList.add("confetti");
+    conf.style.left=Math.random()*100+"vw";
+    conf.style.fontSize=(Math.random()*25+15)+"px";
+    document.body.appendChild(conf);
+    setTimeout(()=>conf.remove(),4000);
+},300);
+
+// ---------- DOODLES ----------
+const doodleEmojis=["⭐","🌸","🍰","🍭","🌟","🎀","💫","🦄","🍩"];
+function createDoodle(){
+    const doodle=document.createElement("div");
+    doodle.classList.add("doodle");
+    doodle.innerHTML=doodleEmojis[Math.floor(Math.random()*doodleEmojis.length)];
+    doodle.style.left=Math.random()*100+"vw";
+    doodle.style.fontSize=(Math.random()*25+15)+"px";
+    doodle.style.animationDuration=(Math.random()*6+4)+"s";
+    document.body.appendChild(doodle);
+    setTimeout(()=>doodle.remove(),10000);
+}
+setInterval(createDoodle,500);
+</script>
+
+</body>
+</html>
